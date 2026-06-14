@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SafeWatch ML Offscreen</title>
+
+    <!--
+    LOAD ORDER MATTERS:
+      1. tf.min.js        → TensorFlow.js core (required by nsfwjs + coco-ssd)
+      2. nsfwjs.min.js    → NSFW.js model loader (Tier 1 nudity)
+      3. coco-ssd CDN     → COCO-SSD object detection (Tier 3 weapons)
+      4. ml_offscreen.js  → consolidated pipeline (all 4 tiers)
+
+    FIX: The old ml_tier2_coco.js / ml_tier3_openai.js / ml_tier4_sightengine.js
+    script tags pointed to the wrong relative paths (they live in main/ml_filetring/
+    but this HTML is in main/ml_ofscreen/) so they never loaded.
+    All tier logic is now consolidated into ml_offscreen.js — no separate tier files needed.
+
+    FIX: coco-ssd CDN script added so Tier 3 weapon detection actually works.
+    MV3 offscreen documents allow external scripts from cdnjs.cloudflare.com.
+  -->
+
+    <!-- TensorFlow.js (local bundle) -->
+    <script src="../lib/tf.min.js"></script>
+
+    <!-- NSFW.js (local bundle) -->
+    <script src="../lib/nsfwjs.min.js"></script>
+
+    <!-- COCO-SSD from CDN — needed for Tier 3 weapon/object detection -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow-models-coco-ssd/2.2.2/coco-ssd.min.js"></script>
+
+    <!-- Consolidated ML pipeline (Tiers 1–4) -->
+    <script src="ml_offscreen.js"></script>
+  </head>
+  <body></body>
+</html>

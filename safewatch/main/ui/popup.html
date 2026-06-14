@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>SafeWatch</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:380px;font-family:"Segoe UI",system-ui,sans-serif;background:#0d0f14;color:#e8eaf6;font-size:13px;overflow:hidden}
+
+/* ── Header ── */
+header{background:#111827;border-bottom:1px solid rgba(255,255,255,0.07);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#4f46e5,#0ea5e9);display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px}
+.logo-name{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.logo-ver{font-size:10px;color:#6b7280;margin-top:1px}
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle-label{font-size:11px;color:#6b7280}
+.sw{position:relative;width:40px;height:22px;cursor:pointer}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw-track{position:absolute;inset:0;background:#1f2937;border-radius:11px;transition:background .25s;border:1px solid rgba(255,255,255,0.08)}
+.sw-track::before{content:'';position:absolute;width:16px;height:16px;background:#4b5563;border-radius:50%;top:2px;left:2px;transition:all .25s}
+.sw input:checked + .sw-track{background:#4f46e5;border-color:#4f46e5}
+.sw input:checked + .sw-track::before{background:#fff;transform:translateX(18px)}
+
+/* ── Status bar ── */
+.status{background:#0f1623;border-bottom:1px solid rgba(255,255,255,0.05);padding:7px 16px;display:flex;align-items:center;gap:8px;font-size:11px;color:#6b7280}
+.pulse{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pulse.on{background:#10b981;animation:pulse 2s ease-in-out infinite}
+.pulse.off{background:#ef4444}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4)}50%{opacity:.7;box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+
+/* ── Stats grid ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px}
+.stat{background:#111827;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:9px 6px;text-align:center}
+.stat-n{font-size:20px;font-weight:700;line-height:1}
+.stat-l{font-size:9px;color:#6b7280;margin-top:3px;line-height:1.3}
+.c-red .stat-n{color:#ef4444}
+.c-amber .stat-n{color:#f59e0b}
+.c-blue .stat-n{color:#3b82f6}
+.c-green .stat-n{color:#10b981}
+
+/* ── Nav tabs ── */
+nav{display:flex;border-bottom:1px solid rgba(255,255,255,0.06);padding:0 12px;background:#0d0f14}
+.tab{padding:8px 10px;font-size:11px;font-weight:500;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;user-select:none}
+.tab:hover{color:#9ca3af}
+.tab.active{color:#e8eaf6;border-bottom-color:#4f46e5}
+
+/* ── Panels ── */
+.panel{display:none;padding:10px 12px 14px;max-height:260px;overflow-y:auto}
+.panel.active{display:block}
+.panel::-webkit-scrollbar{width:4px}
+.panel::-webkit-scrollbar-track{background:transparent}
+.panel::-webkit-scrollbar-thumb{background:#1f2937;border-radius:2px}
+
+/* ── Section label ── */
+.sec{font-size:9px;font-weight:700;letter-spacing:1.2px;color:#374151;text-transform:uppercase;margin:8px 0 6px}
+
+/* ── Filter rows ── */
+.frow{background:#111827;border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;transition:border-color .2s}
+.frow:hover{border-color:rgba(255,255,255,0.1)}
+.frow-left{display:flex;align-items:center;gap:10px}
+.ficon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.ficon svg{width:14px;height:14px}
+.fname{font-size:12px;font-weight:600}
+.fcount{font-size:10px;color:#6b7280;margin-top:1px}
+
+/* Kids mode special row */
+.kids-row{background:linear-gradient(135deg,rgba(79,70,229,0.08),rgba(14,165,233,0.05));border:1px solid rgba(79,70,229,0.2);border-radius:8px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kids-badge{font-size:9px;font-weight:700;background:rgba(79,70,229,0.2);color:#818cf8;border-radius:4px;padding:2px 6px;letter-spacing:0.5px;margin-top:2px;display:inline-block}
+.kids-desc{font-size:10px;color:#6b7280;margin-top:2px;line-height:1.4}
+
+/* ── Log items ── */
+.log-item{background:#111827;border:1px solid rgba(255,255,255,0.05);border-radius:7px;padding:7px 10px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;letter-spacing:0.3px}
+.b-violence{background:rgba(239,68,68,0.15);color:#f87171}
+.b-nudity{background:rgba(99,102,241,0.15);color:#a5b4fc}
+.b-sensitive{background:rgba(245,158,11,0.15);color:#fcd34d}
+.b-fire{background:rgba(249,115,22,0.15);color:#fb923c}
+.b-weapons{background:rgba(168,85,247,0.15);color:#c084fc}
+.log-info{flex:1;min-width:0}
+.log-title{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ca3af}
+.log-meta{font-size:9px;color:#4b5563;margin-top:1px}
+.log-time{font-size:9px;color:#374151;flex-shrink:0}
+
+/* ── DNS panel ── */
+.dns-card{background:#111827;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.dns-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.dns-stat{background:#0d0f14;border-radius:6px;padding:8px 10px}
+.dns-stat-n{font-size:16px;font-weight:700;color:#4f46e5}
+.dns-stat-l{font-size:9px;color:#6b7280;margin-top:2px}
+.rule-list{max-height:90px;overflow-y:auto}
+.rule-item{font-family:"Consolas",monospace;font-size:9px;color:#4b5563;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03);word-break:break-all}
+.rule-item:last-child{border:none}
+.rule-item span{color:#6366f1}
+.info-box{background:rgba(79,70,229,0.06);border:1px solid rgba(79,70,229,0.18);border-radius:8px;padding:10px 12px}
+.info-title{font-size:11px;color:#818cf8;font-weight:600;margin-bottom:5px}
+.info-body{font-size:10px;color:#6b7280;line-height:1.7}
+.info-body strong{color:#9ca3af}
+
+/* ── ML panel ── */
+.ml-row{background:#111827;border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.ml-stat{background:#111827;border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px 12px;margin-bottom:5px}
+.ml-bar-wrap{background:#1f2937;border-radius:3px;height:4px;margin-top:6px;overflow:hidden}
+.ml-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,#4f46e5,#0ea5e9);transition:width .4s}
+
+/* ── Footer ── */
+footer{background:#111827;border-top:1px solid rgba(255,255,255,0.06);padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+.footer-l{font-size:9px;color:#374151;letter-spacing:0.3px}
+.clear-btn{font-size:10px;background:none;border:1px solid rgba(255,255,255,0.08);color:#6b7280;border-radius:5px;padding:3px 10px;cursor:pointer;transition:all .2s;font-family:inherit}
+.clear-btn:hover{border-color:rgba(239,68,68,0.4);color:#f87171}
+
+/* ── Empty state ── */
+.empty{text-align:center;color:#374151;font-size:11px;padding:20px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">SafeWatch</div>
+      <div class="logo-ver">Network-Level Filter v5.0</div>
+    </div>
+  </div>
+  <div class="toggle-wrap">
+    <span class="toggle-label" id="toggle-lbl">ON</span>
+    <label class="sw">
+      <input type="checkbox" id="master" checked onchange="toggleEnabled(this.checked)"/>
+      <div class="sw-track"></div>
+    </label>
+  </div>
+</header>
+
+<div class="status">
+  <div class="pulse on" id="status-dot"></div>
+  <span id="status-text">Active — DNS/IP network blocking enabled</span>
+</div>
+
+<div class="stats">
+  <div class="stat c-red"><div class="stat-n" id="s-today">0</div><div class="stat-l">Blocked<br>today</div></div>
+  <div class="stat c-amber"><div class="stat-n" id="s-total">0</div><div class="stat-l">Total<br>blocked</div></div>
+  <div class="stat c-blue"><div class="stat-n" id="s-rules">0</div><div class="stat-l">Network<br>rules</div></div>
+  <div class="stat c-green"><div class="stat-n" id="s-domains">0</div><div class="stat-l">Domains<br>blocked</div></div>
+</div>
+
+<nav>
+  <div class="tab active" onclick="tab('filters',this)">Filters</div>
+  <div class="tab" onclick="tab('log',this)">Block Log</div>
+  <div class="tab" onclick="tab('dns',this)">DNS/IP Rules</div>
+  <div class="tab" onclick="tab('ml',this)">AI Analysis</div>
+</nav>
+
+<!-- FILTERS PANEL -->
+<div class="panel active" id="panel-filters">
+
+  <div class="kids-row">
+    <div>
+      <div style="font-size:12px;font-weight:600">Kids Safe Mode</div>
+      <div class="kids-desc">Hides adult emojis, removes inappropriate content<br>markers. Strict blocking for minors.</div>
+      <div class="kids-badge">RECOMMENDED</div>
+    </div>
+    <label class="sw">
+      <input type="checkbox" id="f-kids" checked onchange="saveFilter('kidsMode',this.checked,'kids')"/>
+      <div class="sw-track"></div>
+    </label>
+  </div>
+
+  <div class="sec">Content Categories</div>
+
+  <div class="frow">
+    <div class="frow-left">
+      <div class="ficon" style="background:rgba(239,68,68,0.12)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+      </div>
+      <div>
+        <div class="fname">Nudity &amp; Adult Content</div>
+        <div class="fcount" id="cnt-nudity">0 blocked today</div>
+      </div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-nudity" checked onchange="saveFilter('nudity',this.checked)"/><div class="sw-track"></div></label>
+  </div>
+
+  <div class="frow">
+    <div class="frow-left">
+      <div class="ficon" style="background:rgba(245,158,11,0.12)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <div class="fname">Violence &amp; War</div>
+        <div class="fcount" id="cnt-violence">0 blocked today</div>
+      </div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-violence" checked onchange="saveFilter('violence',this.checked)"/><div class="sw-track"></div></label>
+  </div>
+
+  <div class="frow">
+    <div class="frow-left">
+      <div class="ficon" style="background:rgba(99,102,241,0.12)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="fname">Sensitive Content</div>
+        <div class="fcount" id="cnt-sensitive">0 blocked today</div>
+      </div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-sensitive" checked onchange="saveFilter('sensitive',this.checked)"/><div class="sw-track"></div></label>
+  </div>
+
+  <div class="frow">
+    <div class="frow-left">
+      <div class="ficon" style="background:rgba(249,115,22,0.12)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg>
+      </div>
+      <div>
+        <div class="fname">Fire &amp; Explosions</div>
+        <div class="fcount" id="cnt-fire">0 blocked today</div>
+      </div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-fire" checked onchange="saveFilter('fire',this.checked)"/><div class="sw-track"></div></label>
+  </div>
+
+  <div class="frow">
+    <div class="frow-left">
+      <div class="ficon" style="background:rgba(168,85,247,0.12)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      </div>
+      <div>
+        <div class="fname">Weapons &amp; Firearms</div>
+        <div class="fcount" id="cnt-weapons">0 blocked today</div>
+      </div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-weapons" checked onchange="saveFilter('weapons',this.checked)"/><div class="sw-track"></div></label>
+  </div>
+
+</div>
+
+<!-- BLOCK LOG PANEL -->
+<div class="panel" id="panel-log">
+  <div class="sec">Recently Blocked</div>
+  <div id="log-list"><div class="empty">Browse YouTube to start filtering.<br>Blocked content will appear here.</div></div>
+</div>
+
+<!-- DNS/IP PANEL -->
+<div class="panel" id="panel-dns">
+  <div class="sec">Network-Level Rules</div>
+  <div class="dns-grid">
+    <div class="dns-stat">
+      <div class="dns-stat-n" id="dns-total">0</div>
+      <div class="dns-stat-l">Total rules active</div>
+    </div>
+    <div class="dns-stat">
+      <div class="dns-stat-n" id="dns-videos">0</div>
+      <div class="dns-stat-l">Video IDs blocked</div>
+    </div>
+  </div>
+
+  <div class="dns-card">
+    <div style="font-size:10px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Active URL Patterns</div>
+    <div class="rule-list" id="dns-rules-list">
+      <div class="empty" style="padding:8px">Rules appear as content is blocked</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="info-title">How Network-Level Blocking Works</div>
+    <div class="info-body">
+      SafeWatch uses Chrome's <strong>declarativeNetRequest</strong> API to install firewall-style rules directly in the browser engine.<br><br>
+      When harmful content is detected, the browser <strong>cancels the HTTP request before it is made</strong> — the video stream never downloads, thumbnails are blocked at the CDN level, and the watch page is blocked at navigation.<br><br>
+      This operates like a <strong>DNS sinkhole or IP firewall rule</strong> — the network packet is dropped, not just hidden.
+    </div>
+  </div>
+</div>
+
+<!-- AI/ML PANEL -->
+<div class="panel" id="panel-ml">
+  <div class="sec">Machine Learning Analysis</div>
+
+  <div class="ml-row">
+    <div>
+      <div style="font-size:12px;font-weight:600">Computer Vision (NSFW.js)</div>
+      <div style="font-size:10px;color:#6b7280;margin-top:2px">Analyzes video thumbnails for visual adult content</div>
+    </div>
+    <label class="sw"><input type="checkbox" id="f-ml" checked onchange="saveFilter('mlEnabled',this.checked,'ml')"/><div class="sw-track"></div></label>
+  </div>
+
+  <div class="ml-stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;font-weight:500">Keyword NLP Engine</div>
+      <div style="font-size:10px;color:#10b981;font-weight:600">Active</div>
+    </div>
+    <div style="font-size:10px;color:#6b7280;margin-top:3px">5 categories · 150+ keywords · regex matching</div>
+    <div class="ml-bar-wrap"><div class="ml-bar" style="width:100%"></div></div>
+  </div>
+
+  <div class="ml-stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;font-weight:500">NSFW MobileNet (CV)</div>
+      <div style="font-size:10px;color:#10b981;font-weight:600" id="ml-status">Active</div>
+    </div>
+    <div style="font-size:10px;color:#6b7280;margin-top:3px">TensorFlow.js · 5-class image classifier · thumbnail scanning</div>
+    <div class="ml-bar-wrap"><div class="ml-bar" style="width:85%"></div></div>
+  </div>
+
+  <div class="ml-stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;font-weight:500">Hover-Bypass Guard</div>
+      <div style="font-size:10px;color:#10b981;font-weight:600">Active</div>
+    </div>
+    <div style="font-size:10px;color:#6b7280;margin-top:3px">Intercepts mouseover/pointer events · stops inline video previews · blocks XHR/fetch to CDN</div>
+    <div class="ml-bar-wrap"><div class="ml-bar" style="width:100%"></div></div>
+  </div>
+
+  <div class="ml-stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;font-weight:500">Static Domain Blocklist</div>
+      <div style="font-size:10px;color:#10b981;font-weight:600">Active</div>
+    </div>
+    <div style="font-size:10px;color:#6b7280;margin-top:3px" id="static-count">12 domains · pre-loaded at startup</div>
+    <div class="ml-bar-wrap"><div class="ml-bar" style="width:100%"></div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-l" id="last-update">Loading...</div>
+  <button class="clear-btn" onclick="clearLog()">Clear Log &amp; Rules</button>
+</footer>
+
+<script>
+function ago(ts) {
+  const d = Date.now() - ts;
+  if (d < 60000) return Math.floor(d/1000)+'s ago';
+  if (d < 3600000) return Math.floor(d/60000)+'m ago';
+  if (d < 86400000) return Math.floor(d/3600000)+'h ago';
+  return Math.floor(d/86400000)+'d ago';
+}
+
+function tab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'dns') loadDNSRules();
+}
+
+function toggleEnabled(on) {
+  chrome.storage.local.set({ enabled: on });
+  document.getElementById('status-dot').className = 'pulse ' + (on ? 'on' : 'off');
+  document.getElementById('status-text').textContent = on
+    ? 'Active — DNS/IP network blocking enabled'
+    : 'Paused — filtering disabled';
+  document.getElementById('toggle-lbl').textContent = on ? 'ON' : 'OFF';
+}
+
+function saveFilter(key, val, special) {
+  if (special === 'ml') {
+    chrome.storage.local.set({ mlEnabled: val });
+    document.getElementById('ml-status').textContent = val ? 'Active' : 'Disabled';
+    document.getElementById('ml-status').style.color = val ? '#10b981' : '#ef4444';
+    return;
+  }
+  if (special === 'kids') {
+    chrome.storage.local.set({ kidsMode: val });
+    return;
+  }
+  chrome.storage.local.get(['filters'], d => {
+    const f = d.filters || {};
+    f[key] = val;
+    chrome.storage.local.set({ filters: f });
+  });
+}
+
+function clearLog() {
+  chrome.runtime.sendMessage({ type: 'CLEAR_BLOCKS' }, () => loadData());
+}
+
+const BADGE_CLASS = {
+  violence:'b-violence', nudity:'b-nudity', sensitive:'b-sensitive',
+  fire:'b-fire', weapons:'b-weapons'
+};
+const CAT_LABEL = {
+  violence:'Violent', nudity:'Inappropriate', sensitive:'Restricted',
+  fire:'Restricted', weapons:'Restricted'
+};
+
+function loadData() {
+  chrome.storage.local.get(['blocks','enabled','kidsMode','filters','mlEnabled'], data => {
+    const blocks  = data.blocks  || [];
+    const enabled = data.enabled !== false;
+    const kids    = data.kidsMode !== false;
+    const filters = data.filters || {};
+    const ml      = data.mlEnabled !== false;
+    const today   = new Date().toDateString();
+    const todayBl = blocks.filter(b => new Date(b.timestamp).toDateString() === today);
+
+    // Stats
+    document.getElementById('s-today').textContent  = todayBl.length;
+    document.getElementById('s-total').textContent  = blocks.length;
+
+    // Filter toggles
+    document.getElementById('master').checked  = enabled;
+    document.getElementById('f-kids').checked  = kids;
+    document.getElementById('f-ml').checked    = ml;
+    ['nudity','violence','sensitive','fire','weapons'].forEach(cat => {
+      const el = document.getElementById('f-'+cat);
+      if (el) el.checked = filters[cat] !== false;
+    });
+
+    // Per-category counts
+    const cats = ['nudity','violence','sensitive','fire','weapons'];
+    cats.forEach(cat => {
+      const n = todayBl.filter(b => b.category === cat).length;
+      const el = document.getElementById('cnt-'+cat);
+      if (el) el.textContent = n + ' blocked today';
+    });
+
+    // Status
+    document.getElementById('status-dot').className = 'pulse ' + (enabled ? 'on' : 'off');
+    document.getElementById('status-text').textContent = enabled
+      ? 'Active — DNS/IP network blocking enabled'
+      : 'Paused — filtering disabled';
+    document.getElementById('toggle-lbl').textContent = enabled ? 'ON' : 'OFF';
+
+    // ML status
+    document.getElementById('ml-status').textContent  = ml ? 'Active' : 'Disabled';
+    document.getElementById('ml-status').style.color  = ml ? '#10b981' : '#ef4444';
+
+    // Block log
+    const logEl = document.getElementById('log-list');
+    if (!blocks.length) {
+      logEl.innerHTML = '<div class="empty">Browse YouTube to start filtering.<br>Blocked content will appear here.</div>';
+    } else {
+      logEl.innerHTML = blocks.slice(0, 60).map(b => {
+        const bc = BADGE_CLASS[b.category] || 'b-sensitive';
+        const bl = CAT_LABEL[b.category]   || b.category;
+        const method = b.method === 'ML' ? ' · CV' : ' · KW';
+        return `<div class="log-item">
+          <div class="badge ${bc}">${bl}</div>
+          <div class="log-info">
+            <div class="log-title" title="${(b.title||'').replace(/"/g,'&quot;')}">${b.title||'Unknown'}</div>
+            <div class="log-meta">${b.videoId ? 'ID: '+b.videoId : b.url?.slice(0,40)||'—'}${method}</div>
+          </div>
+          <div class="log-time">${ago(b.timestamp)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('last-update').textContent =
+      'Updated ' + new Date().toLocaleTimeString();
+  });
+
+  // Network rule count
+  chrome.runtime.sendMessage({ type: 'GET_STATS' }, resp => {
+    if (!resp) return;
+    document.getElementById('s-rules').textContent   = resp.ruleCount  || 0;
+    document.getElementById('s-domains').textContent = resp.domainCount || 0;
+    document.getElementById('dns-total').textContent  = resp.ruleCount  || 0;
+    document.getElementById('dns-videos').textContent = resp.videoCount || 0;
+  });
+}
+
+function loadDNSRules() {
+  chrome.runtime.sendMessage({ type: 'GET_DNS_RULES' }, resp => {
+    const rules = resp?.rules || [];
+    const el = document.getElementById('dns-rules-list');
+    if (!rules.length) {
+      el.innerHTML = '<div class="empty" style="padding:8px">No rules yet. Rules appear when content is blocked.</div>';
+      return;
+    }
+    el.innerHTML = rules.slice(0, 30).map(r => {
+      const cond = r.condition;
+      const filter = cond.urlFilter || cond.domains?.[0] || '—';
+      const types  = (cond.resourceTypes || []).join(',');
+      return `<div class="rule-item">
+        <span>Rule #${r.id}</span> · ${filter}<br>
+        <span style="color:#374151">types: ${types} · priority: ${r.priority}</span>
+      </div>`;
+    }).join('');
+  });
+}
+
+// Init
+loadData();
+// Auto-refresh every 3 seconds while popup is open
+setInterval(loadData, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+SafeWatch: Multi-Layered Content Filtering and Security Architecture
+
+SafeWatch is a Google Chrome extension built on the Manifest V3 framework. It is designed to enforce rigorous, multi-layered content filtering and security across major web platforms, including YouTube, Google Search, Bing, TikTok, Instagram, Twitch, and Vimeo.
+We made it as a CNS module project, and we plan to improve it.
+
+The system follows a “block as early and as deep as possible” design philosophy, ensuring harmful content is intercepted before it reaches the browser’s rendering engine.
+
+Core Features
+
+SafeWatch provides a comprehensive security suite:
+
+Kids Mode
+
+A unified safety mode that activates all filters simultaneously, including:
+
+Nudity detection
+Violence detection
+Sensitive content filtering
+Fire and arson detection
+Weapons detection
+Ad Blocking
+
+A dual-layer blocking system combining:
+
+DeclarativeNetRequest (DNR)
+Proxy Auto-Config (PAC)
+
+This mechanism blocks tracking pixels, ad networks, and known advertising domains.
+
+Phishing and Scam Protection
+
+A two-stage detection pipeline:
+
+Local heuristic analysis
+Google Safe Browsing API v4 integration
+
+This helps identify malicious URLs and deceptive services.
+
+On-Device AI Analysis
+
+Privacy-preserving image analysis using TensorFlow.js executed within a dedicated offscreen document.
+
+The 5-Tier Defense Stack
+
+SafeWatch operates through a layered security architecture, where each layer acts as an independent safeguard.
+
+Layer 1: PAC Proxy Script (Socket-Level Filtering)
+
+Intercepts network requests before DNS resolution and TCP connection establishment by redirecting malicious domains to a non-routable endpoint.
+
+Layer 2: Static DeclarativeNetRequest Rules
+
+Precompiled filtering rules that remain active even when the service worker is idle, ensuring consistent low-latency protection.
+
+Layer 3: Dynamic DNR Rules
+
+Runtime-generated rules used to block:
+
+Specific video IDs
+CDN streams
+Thumbnails and media assets flagged as unsafe
+Layer 4: Content Script Injection
+
+Injects JavaScript overrides into web pages to neutralize bypass techniques such as hover previews and dynamic content loading.
+
+Layer 5: Machine Learning Waterfall Pipeline
+
+A multi-stage local image analysis system:
+
+NSFW.js for nudity detection
+Pixel-based blood and gore detection
+COCO-SSD for weapon detection
+Optional cloud-based APIs for advanced contextual analysis
+Technical Philosophy: Local DOM Scraping
+
+SafeWatch deliberately avoids Man-in-the-Middle (MITM) traffic interception.
+
+Modern platforms use certificate pinning, making traditional proxy interception unreliable. Additionally, official APIs often restrict access to private or authenticated content.
+
+Instead, SafeWatch uses local DOM scraping, enabling:
+
+Access to fully decrypted browser content
+Filtering of private messages and authenticated feeds
+In-browser analysis without external network interception
+
+This approach ensures compatibility with modern web security architectures.
+
+File Structure and Responsibilities
+
+The project is organized into modular components to ensure maintainability and full Manifest V3 compliance:
+
+manifest.json
+
+Defines permissions, host access rules, and Content Security Policies.
+
+sw_loader.js
+
+Service worker entry point responsible for controlled dependency loading.
+
+main.js / background.js
+
+Manages global state, rule registration, and lifecycle of the offscreen document.
+
+ml_offscreen.js
+
+Implements the machine learning pipeline in a DOM-enabled offscreen environment.
+
+youtube.js / tiktok.js
+
+Platform-specific adapters handling:
+
+DOM scanning
+SPA navigation
+Dynamic content monitoring
+Limitations and Future Development
+
+SafeWatch operates within constraints of the Chrome extension environment:
+
+Dynamic DNR limit: Maximum of 5,000 active rules
+Future work includes rule eviction and prioritization strategies.
+Initial ML latency: 2–4 seconds delay during first-time domain analysis
+Mitigated using a “display-hide” strategy that temporarily hides suspicious elements until classification is complete.
+Project Contributors
+
+Developed for the Computer Network Security module, Spring 2026.
+
+Students:
+Elagrari Douaa, Larinouna Lyna, Meriem Nihad, Miraoui Meriem, Kali Sara Benali
+
+Supervisors:
+Dr. N. Laasla, Dr. K. Lounis

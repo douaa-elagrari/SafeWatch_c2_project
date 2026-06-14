@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||pornhub.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||xvideos.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||xnxx.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||xhamster.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||redtube.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youporn.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||tube8.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||spankbang.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||onlyfans.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 10,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||bestgore.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 11,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||chaturbate.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  },
+  {
+    "id": 12,
+    "priority": 100,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||livejasmin.com",
+      "resourceTypes": ["main_frame","sub_frame","media","xmlhttprequest","script"]
+    }
+  }
+]

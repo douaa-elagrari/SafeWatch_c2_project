@@ -1,0 +1,101 @@
+{
+  "manifest_version": 3,
+  "name": "SafeWatch \u2014 Network-Level Content Filter",
+  "version": "0.0.1",
+  "description": "DNS/IP network-level blocking for a safer internet browsing experience and Kids-safe mode.",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "declarativeNetRequestWithHostAccess",
+    "tabs",
+    "scripting",
+    "webNavigation",
+    "alarms",
+    "contextMenus",
+    "offscreen",
+    "proxy"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://*.youtube.com/*",
+    "https://*.googlevideo.com/*",
+    "https://*.ytimg.com/*",
+    "https://*.ggpht.com/*",
+    "https://www.google.com/*",
+    "https://www.bing.com/*",
+    "https://*.reddit.com/*",
+    "https://*.twitter.com/*",
+    "https://*.x.com/*",
+    "https://*.tiktok.com/*",
+    "https://*.instagram.com/*",
+    "https://*.facebook.com/*",
+    "https://*.vimeo.com/*",
+    "https://*.dailymotion.com/*",
+    "https://*.twitch.tv/*",
+    "https://*.pinterest.com/*",
+    "https://*/"
+  ],
+  "action": {
+    "default_popup": "main/ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "SafeWatch"
+  },
+  "background": {
+    "service_worker": "main/setup/sw_loader.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "main/setup/content_script/pipeline_utils.js",
+        "main/setup/content_script/config.js",
+        "main/setup/content_script/keywords.js",
+        "main/setup/content_script/blockui.js",
+        "main/setup/content_script/hover_gard.js",
+        "main/setup/content_script/ml_queue.js",
+        "main/setup/content_script/youtube.js",
+        "main/setup/content_script/search.js",
+        "main/setup/content_script/netflix.js",
+        "main/setup/content_script/tiktok.js",
+        "main/setup/content_script/pinterest.js",
+        "main/setup/content_script/generic.js",
+        "main/setup/content_script/init.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+    "sandbox": "sandbox allow-scripts; script-src 'self' https://cdnjs.cloudflare.com; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "main/ml_ofscreen/ml_offscreen.html",
+        "main/ml_ofscreen/ml_offscreen.js",
+        "models/*",
+        "lib/*",
+        "main/dns_blocking/dns_blocklist.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
